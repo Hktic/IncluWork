@@ -63,5 +63,39 @@ router.post("/login", (req, res) => {
   const { password: _, ...safeUser } = user;
   res.json(safeUser);
 });
+// PUT /api/users/:id
+router.put("/users/:id", (req, res) => {
+  const user = db.getUserById(Number(req.params.id));
+  const { currentPassword, email, phoneNumber, location, name, surname, companyName } = req.body;
 
+  if (!user || user.password !== currentPassword) {
+    return res.status(401).json({ error: "Pogrešna lozinka." });
+  }
+
+  const isEmployer = user.type === "employer";
+  const updated = {
+    email: email?.trim(),
+    phoneNumber: phoneNumber?.trim(),
+    location: location?.trim(),
+    name: isEmployer ? null : name?.trim(),
+    surname: isEmployer ? null : surname?.trim(),
+    companyName: isEmployer ? companyName?.trim() : null,
+  };
+
+  const required = isEmployer ? ["companyName"] : ["name", "surname"];
+  if (["email", "phoneNumber", "location", ...required].some((key) => !updated[key])) {
+    return res.status(400).json({ error: "Sva polja moraju biti popunjena." });
+  }
+
+  try {
+    db.updateUser(user.id, updated);
+  } catch (error) {
+    if (error.message.includes("UNIQUE constraint failed")) {
+      return res.status(400).json({ error: "Email je već registrovan." });
+    }
+    throw error;
+  }
+
+  res.json({ id: user.id, type: user.type, ...updated });
+});
 module.exports = router;
