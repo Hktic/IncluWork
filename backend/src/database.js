@@ -17,9 +17,7 @@ db.exec(`
 
 function getAllUsers() {
   return db
-    .prepare(
-      "SELECT id, email, phoneNumber, location, type, name, surname, companyName FROM users"
-    )
+    .prepare("SELECT id, email, phoneNumber, location, type, name, surname, companyName FROM users")
     .all();
 }
 
@@ -27,33 +25,36 @@ function getUserByEmail(email) {
   return db.prepare("SELECT * FROM users WHERE email = ?").get(email);
 }
 
+function getUserById(id) {
+  return db.prepare("SELECT * FROM users WHERE id = ?").get(id);
+}
+
 function addUser(user) {
-  const stmt = db.prepare(`
-    INSERT INTO users (email, password, phoneNumber, location, type, name, surname, companyName)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-
-  const result = stmt.run(
-    user.email,
-    user.password,
-    user.phoneNumber,
-    user.location,
-    user.type,
-    user.type === "employee" ? user.name : null,
-    user.type === "employee" ? user.surname : null,
-    user.type === "employer" ? user.companyName : null
-  );
-
-  return {
-    id: result.lastInsertRowid,
+  const isEmployer = user.type === "employer";
+  const saved = {
     email: user.email,
     phoneNumber: user.phoneNumber,
     location: user.location,
     type: user.type,
-    name: user.type === "employee" ? user.name : undefined,
-    surname: user.type === "employee" ? user.surname : undefined,
-    companyName: user.type === "employer" ? user.companyName : undefined,
+    name: isEmployer ? null : user.name,
+    surname: isEmployer ? null : user.surname,
+    companyName: isEmployer ? user.companyName : null,
   };
+
+  const result = db.prepare(`
+    INSERT INTO users (email, password, phoneNumber, location, type, name, surname, companyName)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(saved.email, user.password, saved.phoneNumber, saved.location, saved.type, saved.name, saved.surname, saved.companyName);
+
+  return { id: result.lastInsertRowid, ...saved };
 }
 
-module.exports = { db, getAllUsers, getUserByEmail, addUser };
+function updateUser(id, user) {
+  db.prepare(`
+    UPDATE users
+    SET email = ?, phoneNumber = ?, location = ?, name = ?, surname = ?, companyName = ?
+    WHERE id = ?
+  `).run(user.email, user.phoneNumber, user.location, user.name, user.surname, user.companyName, id);
+}
+
+module.exports = { db, getAllUsers, getUserByEmail, getUserById, addUser, updateUser };

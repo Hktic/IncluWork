@@ -3,6 +3,7 @@ import type { PublicUser, UserTypeFilter } from "./FeedPageComponents/FeedPageCo
 import FeedFilters from "./FeedPageComponents/FeedFilters";
 import UserCard from "./FeedPageComponents/UserCard";
 import "./Feed.css";
+import { Link } from "react-router";
 
 function Feed() {
   const [users, setUsers] = useState<PublicUser[]>([]);
@@ -44,7 +45,7 @@ function Feed() {
   return (
     <div className="feed-container">
       <h1>Feed</h1>
-
+{localStorage.getItem("user") && <p><Link to="/profile">Uredi profil</Link></p>}
       <FeedFilters
         typeFilter={typeFilter}
         onTypeChange={setTypeFilter}

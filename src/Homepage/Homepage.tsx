@@ -65,7 +65,7 @@ function Homepage() {
         setError(data.error || "Zahtjev nije uspio.");
         return;
       }
-
+     localStorage.setItem("user", JSON.stringify(data));
       navigate("/feed");
     } catch {
       setError("Greška pri povezivanju sa serverom.");
