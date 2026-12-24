@@ -84,7 +84,7 @@ function Homepage() {
         </div>
 
         <form id="inputDiv" onSubmit={handleSubmit}>
-          <UserTypeInput value={userType} onChange={setUserType} />
+          {!isLogin && <UserTypeInput value={userType} onChange={setUserType} />}
           <EmailInput value={email} onChange={setEmail} />
 
           {!isLogin && (
