@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
 import "../FeedPage/Feed.css";
+import LocationInput from "../Homepage/Homepage components/LocationInput";
 
 const labels = {
   companyName: "Naziv kompanije",
@@ -15,6 +16,7 @@ type Field = keyof typeof labels;
 
 function Profile() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("user") ?? "null"));
+  const [location, setLocation] = useState<string>(user?.location ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -25,7 +27,6 @@ function Profile() {
     ...(user.type === "employer" ? (["companyName"] as const) : (["name", "surname"] as const)),
     "email",
     "phoneNumber",
-    "location",
   ];
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -38,7 +39,7 @@ function Profile() {
       const res = await fetch(`/api/users/${user.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, currentPassword }),
+        body: JSON.stringify({ ...form, location, currentPassword }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -54,7 +55,7 @@ function Profile() {
     }
   };
 
-  return (
+   return (
     <div className="feed-container">
       <h1>Moj profil</h1>
       <form onSubmit={handleSubmit}>
@@ -72,6 +73,13 @@ function Profile() {
             </label>
           </p>
         ))}
+        <p>
+          <label>
+            Lokacija
+            <br />
+            <LocationInput value={location} onChange={setLocation} />
+          </label>
+        </p>
         <p>
           <label>
             Trenutna lozinka (za potvrdu)
