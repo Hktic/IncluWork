@@ -1,0 +1,23 @@
+#logo-input-div 
+{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: center;
+}
+
+#logoDiv
+{
+    border: white solid 5px;
+    
+    
+}
+
+#inputDiv 
+{
+    border: white solid 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    
+}
