@@ -8,6 +8,7 @@ const PORT = 3001;
 app.use(express.json());
 app.use(requestLogger);
 app.use("/api", routes);
+app.use("/api", require("./avatar"));
 
 app.use((req, res) => {
   res.status(404).json({ error: "Not Found" });
