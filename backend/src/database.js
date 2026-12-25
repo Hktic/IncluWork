@@ -15,18 +15,34 @@ db.exec(`
   )
 `);
 
+// Dodaje kolonu "needs" u već postojeću bazu, bez brisanja korisnika
+if (!db.prepare("PRAGMA table_info(users)").all().some((column) => column.name === "needs")) {
+  db.exec("ALTER TABLE users ADD COLUMN needs TEXT");
+}
+
+if (!db.prepare("PRAGMA table_info(users)").all().some((column) => column.name === "about")) {
+  db.exec("ALTER TABLE users ADD COLUMN about TEXT");
+}
+
+const toList = (needs) => JSON.parse(needs || "[]");
+
 function getAllUsers() {
   return db
-    .prepare("SELECT id, email, phoneNumber, location, type, name, surname, companyName FROM users")
-    .all();
+    .prepare("SELECT id, email, phoneNumber, location, type, name, surname, companyName, needs, about FROM users")
+    .all()
+    .map((user) => ({ ...user, needs: toList(user.needs) }));
+}
+
+function withList(user) {
+  return user && { ...user, needs: toList(user.needs) };
 }
 
 function getUserByEmail(email) {
-  return db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+  return withList(db.prepare("SELECT * FROM users WHERE email = ?").get(email));
 }
 
 function getUserById(id) {
-  return db.prepare("SELECT * FROM users WHERE id = ?").get(id);
+  return withList(db.prepare("SELECT * FROM users WHERE id = ?").get(id));
 }
 
 function addUser(user) {
@@ -39,22 +55,23 @@ function addUser(user) {
     name: isEmployer ? null : user.name,
     surname: isEmployer ? null : user.surname,
     companyName: isEmployer ? user.companyName : null,
+    needs: isEmployer ? [] : (user.needs ?? []),
+    about: isEmployer ? null : (user.about ?? ""),
   };
 
   const result = db.prepare(`
-    INSERT INTO users (email, password, phoneNumber, location, type, name, surname, companyName)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(saved.email, user.password, saved.phoneNumber, saved.location, saved.type, saved.name, saved.surname, saved.companyName);
+    INSERT INTO users (email, password, phoneNumber, location, type, name, surname, companyName, needs, about)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(saved.email, user.password, saved.phoneNumber, saved.location, saved.type, saved.name, saved.surname, saved.companyName, JSON.stringify(saved.needs), saved.about);
 
-  return { id: result.lastInsertRowid, ...saved };
+  return { id: Number(result.lastInsertRowid), ...saved };
 }
 
 function updateUser(id, user) {
   db.prepare(`
     UPDATE users
-    SET email = ?, phoneNumber = ?, location = ?, name = ?, surname = ?, companyName = ?
+    SET email = ?, phoneNumber = ?, location = ?, name = ?, surname = ?, companyName = ?, needs = ?, about = ?
     WHERE id = ?
-  `).run(user.email, user.phoneNumber, user.location, user.name, user.surname, user.companyName, id);
+  `).run(user.email, user.phoneNumber, user.location, user.name, user.surname, user.companyName, JSON.stringify(user.needs), user.about, id);
 }
-
 module.exports = { db, getAllUsers, getUserByEmail, getUserById, addUser, updateUser };

@@ -2,6 +2,14 @@ const express = require("express");
 const db = require("./database");
 const router = express.Router();
 
+function cleanNeeds(needs) {
+  if (!Array.isArray(needs)) return [];
+  return needs
+    .filter((need) => typeof need === "string" && need.trim())
+    .map((need) => need.trim().slice(0, 100))
+    .slice(0, 10);
+}
+
 // GET /api/users
 router.get("/users", (req, res) => {
   res.json(db.getAllUsers());
@@ -9,7 +17,7 @@ router.get("/users", (req, res) => {
 
 // POST /api/register
 router.post("/register", (req, res) => {
-  const { email, password, phoneNumber, location, type, name, surname, companyName } =
+  const { email, password, phoneNumber, location, type, name, surname, companyName, needs } =
     req.body;
 
   if (!email?.trim() || !password?.trim() || !phoneNumber?.trim() || !location?.trim()) {
@@ -38,6 +46,8 @@ router.post("/register", (req, res) => {
       name: name?.trim(),
       surname: surname?.trim(),
       companyName: companyName?.trim(),
+      needs: cleanNeeds(needs),
+      about: String(req.body.about ?? "").trim().slice(0, 200),
     });
     res.status(201).json(user);
   } catch (error) {
@@ -63,10 +73,12 @@ router.post("/login", (req, res) => {
   const { password: _, ...safeUser } = user;
   res.json(safeUser);
 });
+
 // PUT /api/users/:id
 router.put("/users/:id", (req, res) => {
   const user = db.getUserById(Number(req.params.id));
-  const { currentPassword, email, phoneNumber, location, name, surname, companyName } = req.body;
+  const { currentPassword, email, phoneNumber, location, name, surname, companyName } =
+    req.body;
 
   if (!user || user.password !== currentPassword) {
     return res.status(401).json({ error: "Pogrešna lozinka." });
@@ -80,6 +92,8 @@ router.put("/users/:id", (req, res) => {
     name: isEmployer ? null : name?.trim(),
     surname: isEmployer ? null : surname?.trim(),
     companyName: isEmployer ? companyName?.trim() : null,
+    needs: isEmployer ? [] : cleanNeeds(req.body.needs ?? user.needs),
+    about: isEmployer ? null : String(req.body.about ?? user.about ?? "").trim().slice(0, 200),
   };
 
   const required = isEmployer ? ["companyName"] : ["name", "surname"];
@@ -98,4 +112,5 @@ router.put("/users/:id", (req, res) => {
 
   res.json({ id: user.id, type: user.type, ...updated });
 });
+
 module.exports = router;
