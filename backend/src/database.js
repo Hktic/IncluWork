@@ -1,4 +1,5 @@
 const { DatabaseSync } = require("node:sqlite");
+const { hashPassword, isPasswordHash } = require("./password");
 const db = new DatabaseSync("./incluwork.db");
 
 db.exec(`
@@ -24,17 +25,45 @@ if (!db.prepare("PRAGMA table_info(users)").all().some((column) => column.name =
   db.exec("ALTER TABLE users ADD COLUMN about TEXT");
 }
 
-const toList = (needs) => JSON.parse(needs || "[]");
+for (const [column, definition] of [
+  ["accommodations", "TEXT"],
+  ["publicContact", "INTEGER NOT NULL DEFAULT 0"],
+  ["headline", "TEXT NOT NULL DEFAULT ''"],
+  ["skills", "TEXT NOT NULL DEFAULT ''"],
+  ["education", "TEXT NOT NULL DEFAULT ''"],
+  ["experience", "TEXT NOT NULL DEFAULT ''"],
+  ["available", "INTEGER NOT NULL DEFAULT 0"]
+]) {
+  if (!db.prepare("PRAGMA table_info(users)").all().some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE users ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+// Migracija prethodnih lokalnih racuna na hashirane lozinke.
+const updatePassword = db.prepare("UPDATE users SET password = ? WHERE id = ?");
+for (const user of db.prepare("SELECT id, password FROM users").all()) {
+  if (!isPasswordHash(user.password)) updatePassword.run(hashPassword(user.password), user.id);
+}
+
+function toList(value) {
+  try {
+    const list = JSON.parse(value || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
 
 function getAllUsers() {
   return db
-    .prepare("SELECT id, email, phoneNumber, location, type, name, surname, companyName, needs, about FROM users")
+    .prepare(`SELECT id, location, type, name, surname, companyName, about, accommodations,
+      headline, skills, education, experience, available,
+      CASE WHEN type = 'employer' AND publicContact = 1 THEN email ELSE NULL END AS contactEmail
+      FROM users`)
     .all()
-    .map((user) => ({ ...user, needs: toList(user.needs) }));
+    .map((user) => ({ ...user, accommodations: user.type === "employer" ? toList(user.accommodations) : [], available: Boolean(user.available) }));
 }
 
 function withList(user) {
-  return user && { ...user, needs: toList(user.needs) };
+  return user && { ...user, needs: toList(user.needs), accommodations: toList(user.accommodations), publicContact: Boolean(user.publicContact), available: Boolean(user.available) };
 }
 
 function getUserByEmail(email) {
@@ -56,13 +85,20 @@ function addUser(user) {
     surname: isEmployer ? null : user.surname,
     companyName: isEmployer ? user.companyName : null,
     needs: isEmployer ? [] : (user.needs ?? []),
-    about: isEmployer ? null : (user.about ?? ""),
+    about: user.about ?? "",
+    accommodations: isEmployer ? (user.accommodations ?? []) : [],
+    publicContact: false,
+    headline: "",
+    skills: "",
+    education: "",
+    experience: "",
+    available: false,
   };
 
   const result = db.prepare(`
-    INSERT INTO users (email, password, phoneNumber, location, type, name, surname, companyName, needs, about)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(saved.email, user.password, saved.phoneNumber, saved.location, saved.type, saved.name, saved.surname, saved.companyName, JSON.stringify(saved.needs), saved.about);
+    INSERT INTO users (email, password, phoneNumber, location, type, name, surname, companyName, needs, about, accommodations, publicContact)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(saved.email, hashPassword(user.password), saved.phoneNumber, saved.location, saved.type, saved.name, saved.surname, saved.companyName, JSON.stringify(saved.needs), saved.about, JSON.stringify(saved.accommodations), 0);
 
   return { id: Number(result.lastInsertRowid), ...saved };
 }
@@ -70,8 +106,9 @@ function addUser(user) {
 function updateUser(id, user) {
   db.prepare(`
     UPDATE users
-    SET email = ?, phoneNumber = ?, location = ?, name = ?, surname = ?, companyName = ?, needs = ?, about = ?
+    SET email = ?, phoneNumber = ?, location = ?, name = ?, surname = ?, companyName = ?, needs = ?, about = ?, accommodations = ?, publicContact = ?,
+        headline = ?, skills = ?, education = ?, experience = ?, available = ?
     WHERE id = ?
-  `).run(user.email, user.phoneNumber, user.location, user.name, user.surname, user.companyName, JSON.stringify(user.needs), user.about, id);
+  `).run(user.email, user.phoneNumber, user.location, user.name, user.surname, user.companyName, JSON.stringify(user.needs), user.about, JSON.stringify(user.accommodations), user.publicContact ? 1 : 0, user.headline, user.skills, user.education, user.experience, user.available ? 1 : 0, id);
 }
 module.exports = { db, getAllUsers, getUserByEmail, getUserById, addUser, updateUser };

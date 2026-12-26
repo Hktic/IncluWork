@@ -1,32 +1,100 @@
-# React + TypeScript + Vite
+# IncluWork
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Jednake prilike. Rad bez barijera.**
 
-Currently, two official plugins are available:
+IncluWork is a student web application for CS412 Web Application Development (Fall 2026). It connects people with disabilities and employers interested in inclusive employment in Bosnia and Herzegovina. The interface is in Bosnian.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Problem and solution
 
-## React Compiler
+Finding work involves more than finding a suitable profession: candidates may also need information about workplace accessibility and accommodations. IncluWork lets candidates describe their professional qualifications and privately select their accommodation needs. Employers can publish the accommodations they report offering. Candidates can search the community and compare their needs with those offers.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Matching is a comparison of workplace conditions, not a rating of a candidate's ability. Employer-reported accommodations are not independently verified.
 
-## Expanding the Oxlint configuration
+## Features
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- Candidate and employer registration, login and logout.
+- Guest access to the public community feed.
+- Editable professional profiles and profile pictures.
+- Search by name, company and professional information; filters by role and city.
+- Private candidate needs and public employer accommodations.
+- Accommodation matching and filtering for candidates.
+- Employment availability status and optional public employer email contact.
+- Responsive layouts, labelled controls and visible keyboard focus.
+- About, FAQ/support and not-found pages.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Technology stack
+
+React, TypeScript, React Router, Vite and CSS for the frontend; Node.js, Express and SQLite (`node:sqlite`) for the backend. The Vite development proxy forwards `/api` requests to Express on port 3001.
+
+## Run locally
+
+Use Node.js 24 and npm. The project was developed with Node.js 24.23.0. Clone the repository and enter its root directory.
+
+Terminal 1 — frontend:
+
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Terminal 2 — backend, from the project root:
+
+```bash
+cd backend
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173 in your browser. If Vite chooses another port, use the address printed in its terminal. The backend listens on http://localhost:3001. Keep both terminals running.
+
+The backend creates `backend/incluwork.db` and its tables automatically when started from the backend directory. A fresh clone begins with an empty database. Register fictional demo accounts through the application; do not commit the generated database or use real personal data for the demo.
+
+## Checks
+
+From the project root:
+
+```bash
+npm run build
+npm run lint
+npm --prefix backend test
+```
+
+The backend test suite uses an isolated temporary SQLite database. It checks password hashing and verification, new database initialization, profile data persistence, duplicate emails, and separation of public and private fields. These tests do not replace browser or HTTP integration testing.
+
+## Project structure
+
+```text
+src/
+  Homepage/         Registration and login
+  FeedPage/         Community feed, search, filters and user cards
+  Profile/          Profile editing and avatar components
+  InfoPages.tsx     About, FAQ and not-found pages
+  App.tsx           Client-side routes
+backend/
+  src/server.js     Express server
+  src/routes.js     User API
+  src/database.js   SQLite schema and data access
+  src/password.js   Password hashing and verification
+  src/avatar.js     Avatar endpoints
+  src/middleware.js Logging and error handling
+  tests/            Isolated database and password tests
+```
+
+## Main API endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/users` | Public community data |
+| POST | `/api/register` | Create an account |
+| POST | `/api/login` | Verify credentials and return user data |
+| PUT | `/api/users/:id` | Update profile with current password |
+| GET | `/api/users/:id/avatar` | Read public avatar |
+| PUT | `/api/users/:id/avatar` | Update avatar with current password |
+
+## Privacy, accessibility and limitations
+
+Passwords are salted and hashed using Node.js scrypt. Candidate needs, private contact information and password hashes are excluded from the public user feed. Employer email is public only when the employer opts in. Profile updates require password verification. Professional details, public avatars and descriptions are visible to visitors.
+
+This is a local educational prototype, not a production-ready employment service. The frontend stores user information in localStorage; full server-managed sessions, HTTPS deployment, rate limiting, stronger validation, moderation, formal accessibility auditing and real-world employer verification are future work. No job application workflow or internal messaging service is implemented. Accessibility features are a starting point, not a claim of complete WCAG compliance.
+
+Use fictional data only. Do not publish SQLite files, database backups or secrets.

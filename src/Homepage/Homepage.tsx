@@ -33,6 +33,7 @@ function Homepage() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [location, setLocation] = useState("");
   const [needs, setNeeds] = useState<string[]>([]);
+  const [accommodations, setAccommodations] = useState<string[]>([]);
   const [about, setAbout] = useState("");
 
   const [isLogin, setIsLogin] = useState(false);
@@ -54,7 +55,7 @@ function Homepage() {
       const body = isLogin
         ? { email, password }
         : userType === "employer"
-          ? { email, password, phoneNumber, location, type: userType, companyName } 
+          ? { email, password, phoneNumber, location, type: userType, companyName, accommodations, about }
           : { email, password, phoneNumber, location, type: userType, name, surname, needs, about }; 
           
 
@@ -80,15 +81,21 @@ function Homepage() {
   };
 
   return (
-    <div>
+    <div className="home-page">
       <Header />
 
-      <div id="logo-input-div">
-        <div id="logoDiv">
+      <main id="logo-input-div">
+        <section id="logoDiv" aria-labelledby="home-title">
+          <p className="eyebrow">Inkluzivno zapošljavanje</p>
+          <h1 id="home-title">Jednake prilike. Rad bez barijera.</h1>
+          <p className="hero-description">Povezujemo osobe s invaliditetom i poslodavce koji stvaraju pristupačna radna okruženja.</p>
           <Logo />
-        </div>
+          <p className="hero-caption">Znanje, vještine i jednake mogućnosti.</p>
+        </section>
 
         <form id="inputDiv" onSubmit={handleSubmit}>
+          <h2>{isLogin ? "Dobro došli nazad" : "Pridruži nam se"}</h2>
+          <p className="form-intro">{isLogin ? "Prijavite se na svoj račun." : "Kreirajte svoj IncluWork račun."}</p>
           {!isLogin && <UserTypeInput value={userType} onChange={setUserType} />}
           <EmailInput value={email} onChange={setEmail} />
 
@@ -113,10 +120,14 @@ function Homepage() {
               <PasswordInputRepeat value={passwordRepeat} onChange={setPasswordRepeat} />
               <PhoneNumberInput value={phoneNumber} onChange={setPhoneNumber} />
               <LocationInput value={location} onChange={setLocation} />
-              {userType === "employee" && <NeedsInput value={needs} onChange={setNeeds} />}
-                            {userType === "employee" && (
+              {userType === "employee" ? (
+                <NeedsInput key="needs" value={needs} onChange={setNeeds} />
+              ) : (
+                <NeedsInput key="accommodations" value={accommodations} onChange={setAccommodations}
+                  legend="Prilagodbe koje nudimo (neobavezno, javno)" />
+              )}
                 <label>
-                  O meni (neobavezno, vidljivo svima)
+                  {userType === "employer" ? "O kompaniji" : "O meni"} (neobavezno, javno)
                   <textarea
                     value={about}
                     onChange={(e) => setAbout(e.target.value)}
@@ -126,11 +137,10 @@ function Homepage() {
                   />
                   {about.length}/200
                 </label>
-              )}
             </>
           )}
 
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
 
           <LoginRegisterPrompt
             isLogin={isLogin}
@@ -143,7 +153,13 @@ function Homepage() {
           {isLogin && <LoginButton disabled={submitting} />}
           <EnterWithoutAcc />
         </form>
-      </div>
+      </main>
+      <section className="home-values" aria-label="Vrijednosti platforme">
+        <div><h2>Profesionalna zajednica</h2><p>Predstavite svoje znanje i iskustvo.</p></div>
+        <div><h2>Pristupačnost</h2><p>Pronađite uslove rada koji vam odgovaraju.</p></div>
+        <div><h2>Jednake prilike</h2><p>Povežite se s inkluzivnim poslodavcima.</p></div>
+      </section>
+      <footer className="site-footer">IncluWork · Studentski projekat društvene odgovornosti</footer>
     </div>
   );
 }

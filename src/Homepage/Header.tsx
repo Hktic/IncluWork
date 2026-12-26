@@ -1,20 +1,18 @@
-import './Header.css'
+import { Link, NavLink } from "react-router";
 
-function Header()
-{
-    return(
-        <header>
-
-            <h1> IncluWork </h1>
-            <h2> Moraš da radiš ako hoš da imamo </h2>
-            <nav> 
-                <ul>
-                    <li> O nama </li>
-                    <li> Korisnička podrška </li>
-                </ul>
-            </nav>
-        </header>
-    );
+function Header() {
+  return (
+    <header className="site-header">
+      <nav className="site-nav" aria-label="Glavna navigacija">
+        <Link className="site-brand" to="/">Inclu<span>Work</span></Link>
+        <div className="site-links">
+          <NavLink to="/feed">Zajednica</NavLink>
+          <NavLink to="/about">O nama</NavLink>
+          <NavLink to="/support">Podrška</NavLink>
+        </div>
+      </nav>
+    </header>
+  );
 }
 
-export default Header
+export default Header;

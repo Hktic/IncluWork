@@ -1,5 +1,6 @@
 const express = require("express");
 const { db, getUserById } = require("./database");
+const { verifyPassword } = require("./password");
 const router = express.Router();
 
 db.exec("CREATE TABLE IF NOT EXISTS avatars (userId INTEGER PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL)");
@@ -21,7 +22,9 @@ router.get("/users/:id/avatar", (req, res) => {
 
 router.put("/users/:id/avatar", express.raw({ type: "image/*", limit: "2mb" }), (req, res) => {
   const user = getUserById(Number(req.params.id));
-  if (!user || encodeURIComponent(user.password) !== req.get("X-Password")) {
+  let password;
+  try { password = decodeURIComponent(req.get("X-Password") ?? ""); } catch { password = ""; }
+  if (!user || !verifyPassword(password, user.password)) {
     return res.status(401).json({ error: "Pogrešna lozinka." });
   }
 

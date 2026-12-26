@@ -11,11 +11,12 @@ const NEEDS = [
 ];
 
 interface NeedsInputProps {
+  legend?: string;
   value: string[];
   onChange: (value: string[]) => void;
 }
 
-function NeedsInput({ value, onChange }: NeedsInputProps) {
+function NeedsInput({ value, onChange, legend = "Potrebe na poslu (neobavezno, nisu javne)" }: NeedsInputProps) {
   const selected = value.filter((need) => NEEDS.includes(need));
   const other = value.find((need) => !NEEDS.includes(need)) ?? "";
   const [showOther, setShowOther] = useState(other !== "");
@@ -25,7 +26,7 @@ function NeedsInput({ value, onChange }: NeedsInputProps) {
 
   return (
     <fieldset>
-      <legend>Potrebe na poslu (neobavezno, vidljivo svima)</legend>
+      <legend>{legend}</legend>
 
       {NEEDS.map((need) => (
         <label key={need} style={{ display: "block" }}>

@@ -1,5 +1,6 @@
 const express = require("express");
 const db = require("./database");
+const { verifyPassword } = require("./password");
 const router = express.Router();
 
 function cleanNeeds(needs) {
@@ -8,6 +9,11 @@ function cleanNeeds(needs) {
     .filter((need) => typeof need === "string" && need.trim())
     .map((need) => need.trim().slice(0, 100))
     .slice(0, 10);
+}
+
+// Ogranicava javna profesionalna polja na tekst odgovarajuce duzine.
+function cleanText(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
 // GET /api/users
@@ -47,6 +53,7 @@ router.post("/register", (req, res) => {
       surname: surname?.trim(),
       companyName: companyName?.trim(),
       needs: cleanNeeds(needs),
+      accommodations: cleanNeeds(req.body.accommodations),
       about: String(req.body.about ?? "").trim().slice(0, 200),
     });
     res.status(201).json(user);
@@ -54,7 +61,7 @@ router.post("/register", (req, res) => {
     if (error.message.includes("UNIQUE constraint failed")) {
       return res.status(400).json({ error: "Email je već registrovan." });
     }
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ error: "Registracija nije uspjela." });
   }
 });
 
@@ -66,7 +73,7 @@ router.post("/login", (req, res) => {
   }
 
   const user = db.getUserByEmail(email.trim());
-  if (!user || user.password !== password) {
+  if (!user || !verifyPassword(password, user.password)) {
     return res.status(401).json({ error: "Pogrešan email ili lozinka." });
   }
 
@@ -80,7 +87,7 @@ router.put("/users/:id", (req, res) => {
   const { currentPassword, email, phoneNumber, location, name, surname, companyName } =
     req.body;
 
-  if (!user || user.password !== currentPassword) {
+  if (!user || !verifyPassword(currentPassword, user.password)) {
     return res.status(401).json({ error: "Pogrešna lozinka." });
   }
 
@@ -93,7 +100,14 @@ router.put("/users/:id", (req, res) => {
     surname: isEmployer ? null : surname?.trim(),
     companyName: isEmployer ? companyName?.trim() : null,
     needs: isEmployer ? [] : cleanNeeds(req.body.needs ?? user.needs),
-    about: isEmployer ? null : String(req.body.about ?? user.about ?? "").trim().slice(0, 200),
+    about: String(req.body.about ?? user.about ?? "").trim().slice(0, 200),
+    accommodations: isEmployer ? cleanNeeds(req.body.accommodations ?? user.accommodations) : [],
+    publicContact: isEmployer && (req.body.publicContact === undefined ? user.publicContact : req.body.publicContact === true),
+    headline: cleanText(req.body.headline ?? user.headline, 100),
+    skills: isEmployer ? "" : cleanText(req.body.skills ?? user.skills, 250),
+    education: isEmployer ? "" : cleanText(req.body.education ?? user.education, 200),
+    experience: isEmployer ? "" : cleanText(req.body.experience ?? user.experience, 300),
+    available: req.body.available === undefined ? user.available : req.body.available === true,
   };
 
   const required = isEmployer ? ["companyName"] : ["name", "surname"];
