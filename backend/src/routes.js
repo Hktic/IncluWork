@@ -15,7 +15,17 @@ function cleanNeeds(needs) {
 function cleanText(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
-
+// Provjera emaila i telefona; vraca poruku o gresci ili null
+function contactError(email, phoneNumber) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return "Unesite ispravnu email adresu.";
+  }
+  const digits = phoneNumber.replace(/\D/g, "").length;
+  if (!/^\+?[0-9\s/-]+$/.test(phoneNumber) || digits < 6 || digits > 15) {
+    return "Unesite ispravan broj telefona.";
+  }
+  return null;
+}
 // GET /api/users
 router.get("/users", (req, res) => {
   res.json(db.getAllUsers());
@@ -28,6 +38,15 @@ router.post("/register", (req, res) => {
 
   if (!email?.trim() || !password?.trim() || !phoneNumber?.trim() || !location?.trim()) {
     return res.status(400).json({ error: "Sva obavezna polja moraju biti popunjena." });
+  }
+  
+  const invalid = contactError(email.trim(), phoneNumber.trim());
+  if (invalid) {
+    return res.status(400).json({ error: invalid });
+  }
+
+  if (password.length < 8) {
+    return res.status(400).json({ error: "Lozinka mora imati najmanje 8 znakova." });
   }
 
   if (type !== "employer" && type !== "employee") {
@@ -114,6 +133,10 @@ router.put("/users/:id", (req, res) => {
   if (["email", "phoneNumber", "location", ...required].some((key) => !updated[key])) {
     return res.status(400).json({ error: "Sva polja moraju biti popunjena." });
   }
+     const invalid = contactError(updated.email, updated.phoneNumber);
+  if (invalid) {
+    return res.status(400).json({ error: invalid });
+  }
 
   try {
     db.updateUser(user.id, updated);
@@ -125,6 +148,15 @@ router.put("/users/:id", (req, res) => {
   }
 
   res.json({ id: user.id, type: user.type, ...updated });
+});
+// DELETE /api/users/:id - brise racun uz potvrdu lozinkom
+router.delete("/users/:id", (req, res) => {
+  const user = db.getUserById(Number(req.params.id));
+  if (!user || !verifyPassword(req.body?.password, user.password)) {
+    return res.status(401).json({ error: "Pogrešna lozinka." });
+  }
+  db.deleteUser(user.id);
+  res.json({ ok: true });
 });
 
 module.exports = router;

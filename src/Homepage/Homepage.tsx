@@ -126,6 +126,9 @@ function Homepage() {
                 <NeedsInput key="accommodations" value={accommodations} onChange={setAccommodations}
                   legend="Prilagodbe koje nudimo (neobavezno, javno)" />
               )}
+              {userType === "employer" && (
+                <p>Email i broj telefona firme bit će javno vidljivi svima.</p>
+              )}
                 <label>
                   {userType === "employer" ? "O kompaniji" : "O meni"} (neobavezno, javno)
                   <textarea

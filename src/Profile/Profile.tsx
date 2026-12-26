@@ -4,6 +4,7 @@ import LocationInput from "../Homepage/Homepage components/LocationInput";
 import NeedsInput from "../Homepage/Homepage components/NeedsInput";
 import AvatarUpload from "./AvatarUpload";
 import "../FeedPage/Feed.css";
+import DeleteAccount from "./DeleteAccount";
 
 const labels = {
   companyName: "Naziv kompanije",
@@ -20,7 +21,6 @@ function Profile() {
   const [location, setLocation] = useState<string>(user?.location ?? "");
   const [needs, setNeeds] = useState<string[]>(user?.needs ?? []);
   const [accommodations, setAccommodations] = useState<string[]>(user?.accommodations ?? []);
-  const [publicContact, setPublicContact] = useState(Boolean(user?.publicContact));
   const [available, setAvailable] = useState(Boolean(user?.available));
   const [about, setAbout] = useState<string>(user?.about ?? "");
   const [avatar, setAvatar] = useState<Blob | null>(null);
@@ -48,7 +48,7 @@ function Profile() {
       const res = await fetch(`/api/users/${user.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, location, needs, accommodations, publicContact, available, about, currentPassword }),
+        body: JSON.stringify({ ...form, location, needs, accommodations, available, about, currentPassword }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -157,11 +157,7 @@ function Profile() {
           <>
             <NeedsInput value={accommodations} onChange={setAccommodations}
               legend="Prilagodbe koje nudimo (neobavezno, javno)" />
-            <label>
-              <input type="checkbox" checked={publicContact}
-                onChange={(e) => setPublicContact(e.target.checked)} />
-              Dozvoljavam javni prikaz poslovne email adrese za kontakt.
-            </label>
+            
           </>
         )}
             <p>
@@ -196,6 +192,7 @@ function Profile() {
 
         <button type="submit">Sačuvaj</button>
       </form>
+            <DeleteAccount id={user.id} />
 
       <p>
         <Link to="/feed">Nazad na feed</Link>

@@ -50,11 +50,8 @@ test("Fresh database: accounts, profile persistence and public privacy", () => {
     assert.equal(publicCandidate.headline, "Web Developer");
     const publicEmployer = () => store.getAllUsers().find((user) => user.id === employer.id);
     assert.deepEqual(publicEmployer().accommodations, ["Rad od kuće"]);
-    assert.equal(publicEmployer().contactEmail, null);
-    store.updateUser(employer.id, { ...employer, publicContact: true });
     assert.equal(publicEmployer().contactEmail, employer.email);
-    store.updateUser(employer.id, { ...employer, publicContact: false });
-    assert.equal(publicEmployer().contactEmail, null);
+    assert.equal(publicEmployer().contactPhone, employer.phoneNumber);
   } finally {
     if (store) store.db.close();
     process.chdir(original);
