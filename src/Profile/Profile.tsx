@@ -19,6 +19,9 @@ function Profile() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("user") ?? "null"));
   const [location, setLocation] = useState<string>(user?.location ?? "");
   const [needs, setNeeds] = useState<string[]>(user?.needs ?? []);
+  const [accommodations, setAccommodations] = useState<string[]>(user?.accommodations ?? []);
+  const [publicContact, setPublicContact] = useState(Boolean(user?.publicContact));
+  const [available, setAvailable] = useState(Boolean(user?.available));
   const [about, setAbout] = useState<string>(user?.about ?? "");
   const [avatar, setAvatar] = useState<Blob | null>(null);
   const [version, setVersion] = useState(0);
@@ -45,7 +48,7 @@ function Profile() {
       const res = await fetch(`/api/users/${user.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, location, needs, about, currentPassword }),
+        body: JSON.stringify({ ...form, location, needs, accommodations, publicContact, available, about, currentPassword }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -78,7 +81,12 @@ function Profile() {
   };
 
   return (
-    <div className="feed-container">
+    <main className="feed-container profile-page">
+      <nav className="feed-navigation" aria-label="Glavna navigacija">
+        <Link className="site-brand" to="/">Inclu<span>Work</span></Link>
+        <Link to="/feed">Zajednica</Link>
+        <Link to="/support">Podrška</Link>
+      </nav>
       <h1>Moj profil</h1>
 
       <AvatarUpload
@@ -112,12 +120,53 @@ function Profile() {
           </label>
         </p>
 
-        {user.type === "employee" && (
+        <fieldset className="professional-fields">
+          <legend>Profesionalne informacije (neobavezno, javno)</legend>
+          <p>Unesite samo informacije koje zelite javno prikazati.</p>
+          <label>
+            {user.type === "employer" ? "Oblast djelatnosti" : "Zanimanje / profesionalni naslov"}
+            <input name="headline" maxLength={100} defaultValue={user.headline ?? ""}
+              placeholder={user.type === "employer" ? "Npr. Informacijske tehnologije" : "Npr. Web developer"} />
+          </label>
+          {user.type === "employee" && (
+            <>
+              <label>
+                Vještine (odvojene zarezom)
+                <input name="skills" maxLength={250} defaultValue={user.skills ?? ""}
+                  placeholder="Npr. React, SQL, timski rad" />
+              </label>
+              <label>
+                Obrazovanje
+                <textarea name="education" maxLength={200} rows={2} defaultValue={user.education ?? ""} />
+              </label>
+              <label>
+                Radno iskustvo
+                <textarea name="experience" maxLength={300} rows={3} defaultValue={user.experience ?? ""} />
+              </label>
+            </>
+          )}
+          <label className="availability-field">
+            <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />
+            {user.type === "employer" ? "Aktivno zapošljavamo" : "Aktivno tražim posao"}
+          </label>
+        </fieldset>
+
+        {user.type === "employee" ? (
+          <NeedsInput value={needs} onChange={setNeeds} />
+        ) : (
           <>
-            <NeedsInput value={needs} onChange={setNeeds} />
+            <NeedsInput value={accommodations} onChange={setAccommodations}
+              legend="Prilagodbe koje nudimo (neobavezno, javno)" />
+            <label>
+              <input type="checkbox" checked={publicContact}
+                onChange={(e) => setPublicContact(e.target.checked)} />
+              Dozvoljavam javni prikaz poslovne email adrese za kontakt.
+            </label>
+          </>
+        )}
             <p>
               <label>
-                O meni (neobavezno, vidljivo svima)
+                {user.type === "employer" ? "O kompaniji" : "O meni"} (neobavezno, javno)
                 <textarea
                   value={about}
                   onChange={(e) => setAbout(e.target.value)}
@@ -128,8 +177,6 @@ function Profile() {
               </label>
               {about.length}/200
             </p>
-          </>
-        )}
 
         <p>
           <label>
@@ -144,7 +191,7 @@ function Profile() {
           </label>
         </p>
 
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         {message && <p role="status">{message}</p>}
 
         <button type="submit">Sačuvaj</button>
@@ -153,7 +200,7 @@ function Profile() {
       <p>
         <Link to="/feed">Nazad na feed</Link>
       </p>
-    </div>
+    </main>
   );
 }
 

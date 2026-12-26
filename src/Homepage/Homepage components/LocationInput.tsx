@@ -26,7 +26,7 @@ const BOSNIAN_CITIES = [
 
 function LocationInput({ value, onChange }: InputProps) {
   return (
-    <select
+    <select aria-label="Grad"
       id="locationInput"
       value={value}
       onChange={(e) => onChange(e.target.value)}

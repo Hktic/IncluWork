@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local databases, secrets and backups
+/backend/*.db
+/backend/*.db-*
+/backend/*.sqlite
+/backend/*.sqlite-*
+/backend/*.sqlite3
+/backend/*.sqlite3-*
+.env
+.env.*
+!.env.example
+*.db.bak
+*.sqlite.bak
