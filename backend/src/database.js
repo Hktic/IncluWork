@@ -56,7 +56,8 @@ function getAllUsers() {
   return db
     .prepare(`SELECT id, location, type, name, surname, companyName, about, accommodations,
       headline, skills, education, experience, available,
-      CASE WHEN type = 'employer' AND publicContact = 1 THEN email ELSE NULL END AS contactEmail
+      CASE WHEN type = 'employer' THEN email END AS contactEmail,
+      CASE WHEN type = 'employer' THEN phoneNumber END AS contactPhone
       FROM users`)
     .all()
     .map((user) => ({ ...user, accommodations: user.type === "employer" ? toList(user.accommodations) : [], available: Boolean(user.available) }));
@@ -111,4 +112,10 @@ function updateUser(id, user) {
     WHERE id = ?
   `).run(user.email, user.phoneNumber, user.location, user.name, user.surname, user.companyName, JSON.stringify(user.needs), user.about, JSON.stringify(user.accommodations), user.publicContact ? 1 : 0, user.headline, user.skills, user.education, user.experience, user.available ? 1 : 0, id);
 }
-module.exports = { db, getAllUsers, getUserByEmail, getUserById, addUser, updateUser };
+// Brise korisnika i njegovu profilnu sliku
+function deleteUser(id) {
+  db.prepare("DELETE FROM avatars WHERE userId = ?").run(id);
+  db.prepare("DELETE FROM users WHERE id = ?").run(id);
+}
+
+module.exports = { db, getAllUsers, getUserByEmail, getUserById, addUser, updateUser, deleteUser };

@@ -24,7 +24,7 @@ export function AboutPage() {
       <h2>Kako funkcioniše?</h2>
       <p>Kandidati mogu napraviti profesionalni profil i privatno navesti potrebne prilagodbe. Poslodavci mogu predstaviti kompaniju i navesti uslove rada koje nude. Kandidati mogu pretraživati zajednicu i uporediti svoje potrebe s ponuđenim prilagodbama.</p>
       <h2>Privatnost i transparentnost</h2>
-      <p>Potrebe kandidata nisu dio javnog Feeda. Profesionalne informacije i opcionalni poslovni email poslodavca mogu biti javni. Prilagodbe navodi poslodavac; IncluWork ih ne provjerava nezavisno.</p>
+      <p>Potrebe kandidata nisu dio javnog Feeda. Profesionalne informacije te email i telefon poslodavca su javni. Prilagodbe navodi poslodavac; IncluWork ih ne provjerava nezavisno.</p>
       <p>Ovo je demonstracijski prototip, ne služba za zapošljavanje. Za demonstraciju koristite izmišljene podatke.</p>
     </InfoLayout>
   );
@@ -37,8 +37,8 @@ export function SupportPage() {
       <details><summary>Kako mogu kreirati račun?</summary><p>Na početnoj stranici odaberite tip korisnika, popunite obavezna polja i kreirajte račun.</p></details>
       <details><summary>Kako mogu urediti profil?</summary><p>Prijavite se, otvorite Moj profil, unesite promjene i potvrdite ih trenutnom lozinkom.</p></details>
       <details><summary>Kako mogu pronaći pristupačno radno okruženje?</summary><p>Na profilu označite potrebne prilagodbe. Na stranici zajednice možete filtrirati poslodavce prema tim potrebama. Dostupnost prilagodbi potvrdite direktno s poslodavcem.</p></details>
-      <details><summary>Kako mogu kontaktirati poslodavca?</summary><p>Ako je poslodavac omogućio javni poslovni kontakt, kopirajte prikazanu email adresu i pošaljite poruku putem svog email servisa.</p></details>
-      <details><summary>Ko može vidjeti moje podatke?</summary><p>Profesionalni podaci i opis profila su javni. Potrebe radnika i privatni kontaktni podaci nisu prikazani u javnom Feedu.</p></details>
+      <details><summary>Kako mogu kontaktirati poslodavca?</summary><p>Email i telefon poslodavca prikazani su na njegovoj kartici na stranici zajednice.</p></details>
+      <details><summary>Ko može vidjeti moje podatke?</summary><p>Profesionalni podaci i opis profila su javni. Potrebe i kontaktni podaci radnika nisu javni. Email i telefon firme su javni.</p></details>
       <details><summary>Kako prijaviti problem?</summary><p>Ovo je studentski prototip. Za sada probleme možete prijaviti članovima projektnog tima tokom demonstracije. Poseban sistem podrške još nije implementiran.</p></details>
     </InfoLayout>
   );

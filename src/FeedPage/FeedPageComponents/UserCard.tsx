@@ -24,8 +24,8 @@ function UserCard({ user, candidateNeeds }: UserCardProps) {
   const matched = candidateNeeds.filter((need) => offered.some((item) => item.toLowerCase() === need.toLowerCase()));
   return (
     <li className="feed-card">
-            <Avatar id={user.id} name={user.type === "employer" ? (user.companyName ?? "") : `
-              ${user.name} ${user.surname}`} />
+            <Avatar id={user.id} name={user.type === "employer" ? (user.companyName ?? "") : 
+              `${user.name} ${user.surname}`} />
       <h3>
         {user.type === "employer"
           ? user.companyName
@@ -61,6 +61,7 @@ function UserCard({ user, candidateNeeds }: UserCardProps) {
             <div className="business-contact">
               <h4>Poslovni kontakt</h4>
               <p>{user.contactEmail}</p>
+              <p>Telefon: {user.contactPhone}</p>
               <button type="button" onClick={copyEmail}>Kopiraj email adresu</button>
               <p role="status" className="copy-status">{copyStatus}</p>
             </div>

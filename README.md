@@ -18,7 +18,9 @@ Matching is a comparison of workplace conditions, not a rating of a candidate's 
 - Search by name, company and professional information; filters by role and city.
 - Private candidate needs and public employer accommodations.
 - Accommodation matching and filtering for candidates.
-- Employment availability status and optional public employer email contact.
+- Employment availability status and public employer email and phone contact.
+- Account deletion confirmed by password.
+- Server-side checks of email, phone number and password length.
 - Responsive layouts, labelled controls and visible keyboard focus.
 - About, FAQ/support and not-found pages.
 
@@ -67,7 +69,7 @@ The backend test suite uses an isolated temporary SQLite database. It checks pas
 src/
   Homepage/         Registration and login
   FeedPage/         Community feed, search, filters and user cards
-  Profile/          Profile editing and avatar components
+  Profile/          Profile editing, avatar and account deletion components
   InfoPages.tsx     About, FAQ and not-found pages
   App.tsx           Client-side routes
 backend/
@@ -88,12 +90,13 @@ backend/
 | POST | `/api/register` | Create an account |
 | POST | `/api/login` | Verify credentials and return user data |
 | PUT | `/api/users/:id` | Update profile with current password |
+| DELETE | `/api/users/:id` | Delete account and avatar with password |
 | GET | `/api/users/:id/avatar` | Read public avatar |
 | PUT | `/api/users/:id/avatar` | Update avatar with current password |
 
 ## Privacy, accessibility and limitations
 
-Passwords are salted and hashed using Node.js scrypt. Candidate needs, private contact information and password hashes are excluded from the public user feed. Employer email is public only when the employer opts in. Profile updates require password verification. Professional details, public avatars and descriptions are visible to visitors.
+Passwords are salted and hashed using Node.js scrypt. Candidate needs, candidate email and phone numbers, and password hashes are excluded from the public user feed. Employer email and phone number are public, and the registration form says so. Profile updates and account deletion require password verification. Professional details, public avatars and descriptions are visible to visitors.
 
 This is a local educational prototype, not a production-ready employment service. The frontend stores user information in localStorage; full server-managed sessions, HTTPS deployment, rate limiting, stronger validation, moderation, formal accessibility auditing and real-world employer verification are future work. No job application workflow or internal messaging service is implemented. Accessibility features are a starting point, not a claim of complete WCAG compliance.
 
