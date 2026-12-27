@@ -49,7 +49,7 @@ npm run dev
 
 Open http://localhost:5173 in your browser. If Vite chooses another port, use the address printed in its terminal. The backend listens on http://localhost:3001. Keep both terminals running.
 
-The backend creates `backend/incluwork.db` and its tables automatically when started from the backend directory. A fresh clone begins with an empty database. Register fictional demo accounts through the application; do not commit the generated database or use real personal data for the demo.
+The backend creates `backend/incluwork.db` and its tables automatically when started from the backend directory. A fresh clone begins with an empty database. Register fictional demo accounts through the application or use the optional demo seed described below. Do not commit the generated database or use real personal data for the demo.
 
 ## Checks
 
@@ -101,3 +101,16 @@ Passwords are salted and hashed using Node.js scrypt. Candidate needs, candidate
 This is a local educational prototype, not a production-ready employment service. The frontend stores user information in localStorage; full server-managed sessions, HTTPS deployment, rate limiting, stronger validation, moderation, formal accessibility auditing and real-world employer verification are future work. No job application workflow or internal messaging service is implemented. Accessibility features are a starting point, not a claim of complete WCAG compliance.
 
 Use fictional data only. Do not publish SQLite files, database backups or secrets.
+## Optional local demo data
+
+With the backend stopped, run from the project root:
+
+```bash
+npm --prefix backend run seed
+```
+
+This creates eight fictional candidate accounts and six fictional employer accounts if they do not already exist. Existing accounts are skipped, never overwritten or deleted. The demo accounts use reserved `.example` email addresses and fictional contact details. The initial password for newly seeded accounts is `IncluWork`. For example, sign in as `candidate1@incluwork.example` or `employer1@incluwork.example`. These public demo credentials are for a local educational demonstration only; never seed a deployed or real-user database. No demo contact address is a real mailbox.
+
+## Additional accessibility features
+
+The accessibility panel offers adjustable text size, high contrast, saved display preferences and optional spoken reading of selected public page content. Speech synthesis requires a compatible browser and installed or available voices; Firefox on Ubuntu was tested for reading. Voice availability and playback behavior can differ by platform. Spoken reading is not a replacement for a screen reader. The application has not undergone a complete formal accessibility audit.

@@ -1,3 +1,4 @@
+import AccessibilityPanel from "./AccessibilityPanel";
 import { BrowserRouter, Routes, Route } from 'react-router';
 import Homepage from './Homepage/Homepage';
 import Feed from './FeedPage/Feed';
@@ -8,6 +9,7 @@ import './App.css';
 function App() {
   return (
     <BrowserRouter>
+      <AccessibilityPanel />
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/feed" element={<Feed />} />
